@@ -42,7 +42,7 @@ final class WalkSessionNotifierProvider
 }
 
 String _$walkSessionNotifierHash() =>
-    r'264efc67569a917a78291e270c3d7eaa491241af';
+    r'f4cda52e263d614a9f9cf43c8f3a163a63ac4e04';
 
 abstract class _$WalkSessionNotifier extends $Notifier<WalkSessionState> {
   WalkSessionState build();

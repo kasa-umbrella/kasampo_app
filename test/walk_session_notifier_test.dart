@@ -28,6 +28,9 @@ class _FakeLocationService extends LocationService {
   Future<LocationPermissionResult> requestPermission() async => permissionResult;
 
   @override
+  Future<bool> hasAlwaysPermission() async => true;
+
+  @override
   Future<Position?> getCurrentPosition() async => position;
 
   @override
@@ -142,7 +145,7 @@ void main() {
       final state = container.read(walkSessionProvider);
       expect(state.isActive, isFalse);
       expect(state.sessionId, isNull);
-      expect(state.routePoints, isEmpty);
+      expect(state.routeSegments, isEmpty);
       expect(state.distanceMeters, 0.0);
       expect(state.error, isNull);
     });
@@ -199,7 +202,7 @@ void main() {
         startedAt: DateTime.now().subtract(const Duration(minutes: 10)),
         isActive: true,
         distanceMeters: 500,
-        routePoints: [const GeoPoint(35.6, 139.6)],
+        routeSegments: [[const GeoPoint(35.6, 139.6)]],
       );
       expect(container.read(walkSessionProvider).isActive, isTrue);
 
@@ -208,7 +211,7 @@ void main() {
       final after = container.read(walkSessionProvider);
       expect(after.isActive, isFalse);
       expect(after.sessionId, isNull);
-      expect(after.routePoints, isEmpty);
+      expect(after.routeSegments, isEmpty);
       expect(after.distanceMeters, 0.0);
     });
 
