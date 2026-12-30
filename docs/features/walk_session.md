@@ -165,7 +165,7 @@ class LocationService {
 ```
 
 - `geolocator` パッケージを使用
-- 精度: `LocationAccuracy.high`、間隔: `5000ms`
+- 精度: `LocationAccuracy.best`（iOS の `high` は10m精度のため）、間隔: `5000ms`
 
 **`i_storage_service.dart` / `firebase_storage_service.dart`**
 

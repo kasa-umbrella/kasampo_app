@@ -9,6 +9,9 @@ enum LocationPermissionResult { granted, serviceDisabled, permissionDenied }
 class LocationService {
   static const _distanceFilter = 5;
 
+  // iOS では high が「10m精度」に対応するため、最高精度の best を指定する
+  static const _accuracy = LocationAccuracy.best;
+
   Stream<Position>? _positionStream;
 
   Future<LocationPermissionResult> requestPermission() async {
@@ -34,7 +37,7 @@ class LocationService {
     try {
       final pos = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.high,
+          accuracy: _accuracy,
         ),
       ).timeout(const Duration(seconds: 10));
       appLogger.d(
@@ -52,7 +55,7 @@ class LocationService {
     final LocationSettings locationSettings;
     if (Platform.isIOS) {
       locationSettings = AppleSettings(
-        accuracy: LocationAccuracy.high,
+        accuracy: _accuracy,
         distanceFilter: _distanceFilter,
         activityType: ActivityType.fitness,
         pauseLocationUpdatesAutomatically: false,
@@ -61,12 +64,12 @@ class LocationService {
       );
     } else if (Platform.isAndroid) {
       locationSettings = AndroidSettings(
-        accuracy: LocationAccuracy.high,
+        accuracy: _accuracy,
         distanceFilter: _distanceFilter,
       );
     } else {
       locationSettings = const LocationSettings(
-        accuracy: LocationAccuracy.high,
+        accuracy: _accuracy,
         distanceFilter: _distanceFilter,
       );
     }

@@ -70,10 +70,23 @@ class WalkSessionNotifier extends _$WalkSessionNotifier {
     if (uid == null) return false;
 
     final now = DateTime.now();
-    final initialPoint = GeoPoint(initialPosition.latitude, initialPosition.longitude);
+    // 測位が安定していない場合は開始地点を記録せず、最初の有効な位置更新を始点にする
+    final hasAccurateStart = initialPosition.accuracy <= AppConfig.maxGpsAccuracyMeters;
+    if (!hasAccurateStart) {
+      appLogger.d(
+        '[WalkSession] GPS精度不足で開始地点をスキップ: '
+        'accuracy=${initialPosition.accuracy.toStringAsFixed(1)}m',
+      );
+    }
+    final initialPoints = [
+      if (hasAccurateStart)
+        GeoPoint(initialPosition.latitude, initialPosition.longitude),
+    ];
     final repo = ref.read(walkSessionRepositoryProvider);
     final sessionId = await repo.create(uid, now);
-    await repo.appendRoutePoints(sessionId, [initialPoint]);
+    if (initialPoints.isNotEmpty) {
+      await repo.appendRoutePoints(sessionId, initialPoints);
+    }
 
     if (!ref.mounted) return false;
 
@@ -85,7 +98,7 @@ class WalkSessionNotifier extends _$WalkSessionNotifier {
       sessionId: sessionId,
       startedAt: now,
       isActive: true,
-      routeSegments: [[initialPoint]],
+      routeSegments: [if (initialPoints.isNotEmpty) initialPoints],
     );
 
     _positionSubscription = ref.listen(currentPositionProvider, (_, next) {
@@ -197,15 +210,24 @@ class WalkSessionNotifier extends _$WalkSessionNotifier {
     }
   }
 
+  /// 最新のルートポイントを返す。まだ記録がない場合は現在地を取得する。
+  Future<GeoPoint> _resolveSpotLocation() async {
+    if (state.routeSegments.isNotEmpty) return state.routeSegments.last.last;
+
+    final pos = await ref.read(locationServiceProvider).getCurrentPosition();
+    if (pos == null) throw StateError('スポットの位置情報を取得できませんでした');
+    return GeoPoint(pos.latitude, pos.longitude);
+  }
+
   Future<void> addSpot({
     required File photo,
     required String description,
   }) async {
     final sessionId = state.sessionId;
     final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (sessionId == null || uid == null || state.routeSegments.isEmpty) return;
+    if (sessionId == null || uid == null) return;
 
-    final location = state.routeSegments.last.last;
+    final location = await _resolveSpotLocation();
     final ext = photo.path.contains('.') ? photo.path.split('.').last.toLowerCase() : 'jpg';
     final path = 'spot_photos/$uid/${DateTime.now().millisecondsSinceEpoch}.$ext';
     final photoUrl =

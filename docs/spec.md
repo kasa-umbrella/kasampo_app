@@ -149,7 +149,7 @@ spots/{spotId}
 
 **実装メモ**
 - バックグラウンド位置情報が必要な場合は `flutter_background_geolocation` を検討
-- 電池消費を考慮して精度と取得間隔を調整（`LocationAccuracy.high` / 5〜10秒）
+- 電池消費を考慮して精度と取得間隔を調整（`LocationAccuracy.best` / 5〜10秒）
 - セッション中のデータはローカル保持し、終了時に一括書き込み（途中クラッシュ対策として `sqflite` 等のローカルDBで永続化する）
 
 ---
