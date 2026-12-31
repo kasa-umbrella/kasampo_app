@@ -12,7 +12,7 @@
 	"argv": [
 		"/opt/homebrew/bin/xcode-build-server"
 	],
-	"workspace": "/Users/kasamac/repos/kasampo_app/ios/Runner.xcodeproj/project.xcworkspace",
+	"workspace": "/Users/kasamac/workspace/repos/kasampo_app/ios/Runner.xcworkspace",
 	"build_root": "/Users/kasamac/Library/Developer/Xcode/DerivedData",
 	"scheme": "Runner",
 	"kind": "xcode"
