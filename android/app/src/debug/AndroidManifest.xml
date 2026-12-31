@@ -4,4 +4,6 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Firebase エミュレーターは http で通信するため、デバッグビルドでのみ許可する -->
+    <application android:usesCleartextTraffic="true"/>
 </manifest>

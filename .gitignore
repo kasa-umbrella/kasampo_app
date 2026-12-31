@@ -48,3 +48,10 @@ app.*.map.json
 google-services.json
 GoogleService-Info.plist
 lib/firebase_options.dart
+
+# Firebase エミュレーター
+.emulator-data/
+firebase.lan.json
+firebase-debug.log
+firestore-debug.log
+ui-debug.log

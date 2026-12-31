@@ -105,6 +105,29 @@ flutterfire configure
 firebase login
 ```
 
+## Firebase エミュレーターで開発する
+
+本番のデータに触れずに動作を確認するための、PC の中だけで動く Firebase。
+Auth / Firestore / Storage に対応している。Java 21 以上が必要（なければ Android Studio 付属のものを自動で使う）。
+
+```bash
+# 1. エミュレーターを起動（管理画面: http://localhost:4000）
+./tool/start_emulators.sh
+
+# 2. 別のターミナルでアプリを起動
+flutter run --dart-define=USE_FIREBASE_EMULATOR=true
+```
+
+VS Code では「Flutter (Firebase エミュレーター)」を選んで起動する。
+
+- 「Googleでサインイン」を押すと、Google の画面を開かずに開発用ユーザーで入る
+- データは `Ctrl+C` で終了したときに `.emulator-data/` へ保存され、次回の起動時に読み込まれる。消したいときはこのフォルダを削除する
+- 実機では PC と同じ Wi-Fi につなぎ、`./tool/start_emulators.sh --lan` で起動して、アプリに `--dart-define=FIREBASE_EMULATOR_HOST=<PC の IP アドレス>` も付ける
+  - iPhone で「ローカルネットワーク」の許可を求められたら許可する。断ると接続できない
+  - PC の IP アドレスが変わったら、新しいアドレスでビルドし直す
+- エミュレーターと本番を切り替えると、切り替え前のログインは自動で外れる
+- Firestore エミュレーターは複合インデックスの不足をエラーにしない。クエリを追加したら `firestore.indexes.json` も確認すること
+
 ## Firebase デプロイ
 
 ### Security Rules のデプロイ
